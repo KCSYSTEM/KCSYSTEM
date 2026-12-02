@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>KC System v7.98</title>
+<title>KC System v7.99</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
   <!-- PWA / Add to Home Screen -->
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWUzYTVmO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwZjRjOGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0idXJsKCNiZykiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjMxMCIgZm9udC1zaXplPSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcHBsZSBDb2xvciBFbW9qaSxTZWdvZSBVSSBFbW9qaSxOb3RvIENvbG9yIEVtb2ppIj7wn5CfPC90ZXh0Pgo8L3N2Zz4=">
@@ -453,7 +453,7 @@ input[type="number"]{-moz-appearance:textfield;}
     <div class="topbar-right">
       <!-- Versão + sync -->
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
-        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.98</div>
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.99</div>
         <div id="sync-indicator" style="display:flex;align-items:center;gap:3px;cursor:pointer;" onclick="forceSync()" title="Clique para sincronizar">
           <span id="sync-dot" style="width:6px;height:6px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
           <span id="sync-text" style="font-size:8px;color:rgba(255,255,255,0.35);white-space:nowrap;">—</span>
@@ -11350,7 +11350,7 @@ const PERFIS_META = {
         faixas:[{min:100,valor:50},{min:90,valor:40},{min:0,valor:0}] },
       { id:'mortalidade_manejo',label:'Mortalidade Pós Manejo',  fonte:'manual', unidade:'%', formato:v=>fNum(v,1)+'%', invertido:true,
         faixas:[{max:2.5,valor:50},{max:5,valor:40},{max:7.5,valor:30},{max:10,valor:20}] },
-      { id:'sabados',           label:'Sábados — Ração, Lab. e Água', fonte:'manual', unidade:'% sáb.', formato:v=>v+'%',
+      { id:'sabados',           label:'Energia Geral, Cerca Elétrica, Amônia e Oxigênio', fonte:'manual', unidade:'% sáb.', formato:v=>v+'%',
         faixas:[{min:100,valor:50},{min:0,valor:0}] },
       { id:'presenca',          label:'Presença', fonte:'auto', unidade:'%', formato:v=>v+'%',
         regra:'100% de seg–sex úteis (excl. feriados) com ≥ 2 batidas no ponto. Qualquer falta anula o bônus.',
@@ -11373,7 +11373,7 @@ const PERFIS_META = {
         faixas:[{min:100,valor:50},{min:90,valor:40},{min:0,valor:0}] },
       { id:'pesar_racao',       label:'Pesar Ração',                 fonte:'auto',   unidade:'% dias',  formato:v=>v+'%',
         faixas:[{min:100,valor:50},{min:90,valor:40},{min:80,valor:30},{min:0,valor:0}] },
-      { id:'sabados',           label:'Sábados — Ração, Lab. e Água', fonte:'manual', unidade:'% sáb.', formato:v=>v+'%',
+      { id:'sabados',           label:'Energia Geral, Cerca Elétrica, Amônia e Oxigênio', fonte:'manual', unidade:'% sáb.', formato:v=>v+'%',
         faixas:[{min:100,valor:50},{min:0,valor:0}] },
       { id:'presenca',          label:'Presença', fonte:'auto', unidade:'%', formato:v=>v+'%',
         regra:'100% de seg–sex úteis (excl. feriados) com ≥ 2 batidas no ponto. Qualquer falta anula o bônus.',
@@ -11608,12 +11608,23 @@ async function renderMetas() {
 
   const storeKey = metaKey(targetUsername, ano, mes);
   let valoresManuais = {};
+  let compartilhado = null;
+  const sharedKey = metaKeyCompartilhada(ano, mes);
   if (metasRows) {
     // Usa dados direto do Supabase — não depende do localStorage como intermediário
     const match = metasRows.find(r => r.id === storeKey);
     valoresManuais = match?.data || {};
+    compartilhado = metasRows.find(r => r.id === sharedKey)?.data || null;
   } else {
     try { valoresManuais = JSON.parse(localStorage.getItem(storeKey) || '{}'); } catch(e){}
+    try { compartilhado = JSON.parse(localStorage.getItem(sharedKey) || 'null'); } catch(e){}
+  }
+  // Metas compartilhadas: o registro único do mês prevalece sobre o individual (igual para todos)
+  if (compartilhado) {
+    METAS_COMPARTILHADAS.forEach(id => {
+      if (!perfil.indicadores.some(i => i.id === id)) return;
+      if (id in compartilhado) valoresManuais[id] = compartilhado[id]; else delete valoresManuais[id];
+    });
   }
 
   let autoData = {};
@@ -11863,21 +11874,25 @@ async function renderMetas() {
           <label for="meta-input-presenca_zerada" style="font-size:11px;font-weight:700;color:var(--text2);">Zerar presença neste mês</label>`;
         adminInputs.appendChild(div);
       }
-      if (perfilId === 'padrao') {
+      if (perfil.indicadores.some(i => METAS_COMPARTILHADAS.includes(i.id))) {
         const nota = document.createElement('div');
         nota.style.cssText = 'flex-basis:100%;font-size:11px;color:var(--text3);';
-        nota.textContent = 'ℹ️ Escape, limpeza, mortalidade pós manejo e sábados são replicados para todos os colaboradores do perfil padrão.';
+        nota.textContent = 'ℹ️ Escape, limpeza, mortalidade pós manejo e energia/cerca/amônia/oxigênio valem para todos — ao salvar aqui, são aplicados a todos os colaboradores.';
         adminInputs.appendChild(nota);
       }
     }
   }
 }
 
-// Indicadores do perfil padrão que valem igual para todos — ao salvar em um, replica para os demais
+// Indicadores que valem igual para todos — ao salvar em um colaborador, vale para todos.
+// Fonte única: registro metaValues__compartilhado_{ano}_{mes} (lido por cima do individual);
+// também é replicado nos registros individuais de cada colaborador ativo.
 const METAS_COMPARTILHADAS = ['escape_matrizes', 'limpeza_piscicultura', 'mortalidade_manejo', 'sabados'];
-function _colabsMetaPadrao() {
-  return PONTO_USERS.filter(u => !perfisCache[u]?.bloqueado && !METAS_SEM_META.includes(u) && !_semMetaPonto(u)
-    && (perfisCache[u]?.metaPerfil || 'padrao') === 'padrao');
+function metaKeyCompartilhada(ano, mes) {
+  return `metaValues__compartilhado_${ano}_${String(mes).padStart(2,'0')}`;
+}
+function _colabsMeta() {
+  return PONTO_USERS.filter(u => !perfisCache[u]?.bloqueado && !METAS_SEM_META.includes(u) && !_semMetaPonto(u));
 }
 
 
@@ -11897,17 +11912,31 @@ async function salvarMetas() {
   if (document.getElementById('meta-input-presenca_zerada')?.checked) valores.presenca_zerada = true;
   const rows = [{ id: metaKey(targetUsername, ano, mes), data: valores }];
 
-  // Replica os indicadores compartilhados para os outros colaboradores do perfil padrão,
+  // Indicadores compartilhados: grava o registro único do mês e replica para todos os
+  // colaboradores ativos (qualquer perfil, só os indicadores que o perfil dele tem),
   // preservando os campos individuais de cada um (ex: presenca_zerada)
-  if (perfilId === 'padrao') {
-    const outros = _colabsMetaPadrao().filter(u => u !== targetUsername);
-    const existentes = outros.length ? await sbGet('metas', `select=id,data&id=in.(${outros.map(u => metaKey(u, ano, mes)).join(',')})`) : [];
+  const idsComp = METAS_COMPARTILHADAS.filter(id => perfil.indicadores.some(i => i.id === id));
+  if (idsComp.length) {
+    const sharedKey = metaKeyCompartilhada(ano, mes);
+    const outros = _colabsMeta().filter(u => u !== targetUsername);
+    const ids = [sharedKey, ...outros.map(u => metaKey(u, ano, mes))];
+    const existentes = await sbGet('metas', `select=id,data&id=in.(${ids.join(',')})`) || [];
+    const _atual = k => {
+      let a = existentes.find(r => r.id === k)?.data;
+      if (!a) { try { a = JSON.parse(localStorage.getItem(k) || '{}'); } catch(_) { a = {}; } }
+      return { ...(a || {}) };
+    };
+    const shared = _atual(sharedKey);
+    idsComp.forEach(id => { if (id in valores) shared[id] = valores[id]; else delete shared[id]; });
+    rows.push({ id: sharedKey, data: shared });
     outros.forEach(u => {
       const k = metaKey(u, ano, mes);
-      let atual = existentes?.find(r => r.id === k)?.data;
-      if (!atual) { try { atual = JSON.parse(localStorage.getItem(k) || '{}'); } catch(_) { atual = {}; } }
-      const data = { ...atual };
-      METAS_COMPARTILHADAS.forEach(id => { if (id in valores) data[id] = valores[id]; else delete data[id]; });
+      const pU = PERFIS_META[perfisCache[u]?.metaPerfil || 'padrao'] || PERFIS_META['padrao'];
+      const data = _atual(k);
+      idsComp.forEach(id => {
+        if (!pU.indicadores.some(i => i.id === id)) return;
+        if (id in valores) data[id] = valores[id]; else delete data[id];
+      });
       rows.push({ id: k, data });
     });
   }
