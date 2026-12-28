@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>KC System v7.101</title>
+<title>KC System v7.102</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
   <!-- PWA / Add to Home Screen -->
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWUzYTVmO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwZjRjOGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0idXJsKCNiZykiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjMxMCIgZm9udC1zaXplPSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcHBsZSBDb2xvciBFbW9qaSxTZWdvZSBVSSBFbW9qaSxOb3RvIENvbG9yIEVtb2ppIj7wn5CfPC90ZXh0Pgo8L3N2Zz4=">
@@ -453,7 +453,7 @@ input[type="number"]{-moz-appearance:textfield;}
     <div class="topbar-right">
       <!-- Versão + sync -->
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
-        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.101</div>
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.102</div>
         <div id="sync-indicator" style="display:flex;align-items:center;gap:3px;cursor:pointer;" onclick="forceSync()" title="Clique para sincronizar">
           <span id="sync-dot" style="width:6px;height:6px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
           <span id="sync-text" style="font-size:8px;color:rgba(255,255,255,0.35);white-space:nowrap;">—</span>
@@ -572,12 +572,13 @@ input[type="number"]{-moz-appearance:textfield;}
           <option value="">Todos os lotes</option>
         </select>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;padding:0 13px 10px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 13px 10px;">
         <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;white-space:nowrap;">De</span>
-        <input type="date" id="chart-date-from" onchange="renderCharts()" style="flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:13px;outline:none;">
+        <input type="date" id="chart-date-from" onchange="onChartDateChange()" style="flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:13px;outline:none;">
         <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;white-space:nowrap;">até</span>
-        <input type="date" id="chart-date-to" onchange="renderCharts()" style="flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:13px;outline:none;">
-        <button onclick="document.getElementById('chart-date-from').value='';document.getElementById('chart-date-to').value='';renderCharts();" style="background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;font-size:11px;color:var(--text2);cursor:pointer;white-space:nowrap;">Limpar</button>
+        <input type="date" id="chart-date-to" onchange="onChartDateChange()" style="flex:1;background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;color:var(--text);font-size:13px;outline:none;">
+        <button id="chart-per-3m" onclick="setChartPeriodo('3m')" style="border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;font-size:11px;cursor:pointer;white-space:nowrap;">3 meses</button>
+        <button id="chart-per-tudo" onclick="setChartPeriodo('tudo')" style="border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:8px 10px;font-size:11px;cursor:pointer;white-space:nowrap;">Tudo</button>
       </div>
       <div id="charts-container"></div>
     </div>
@@ -4140,7 +4141,7 @@ const RO_PERMITIDAS=new Set(['switchModule','switchTab','openDayPopup','openTank
   'toggleUserMenu','toggleModuleMenu','togglePainelHapas','toggleColetaDetail','coletaGrafAdtToggle',
   'finPainelFiltro','finDRESetPeriodo','finPainelSetSort','finVendasSetSort','finGastosSetSort',
   '_veiculoFiltro','_manejoFiltro','_feriasFiltroUsuario','_estoquePainelFiltro','applyManejoFiltro','applyEstoqueFiltro',
-  'onDateChange','onChartTankChange','checkAlerts','feriasPrevYear','feriasNextYear',
+  'onDateChange','onChartTankChange','setChartPeriodo','onChartDateChange','checkAlerts','feriasPrevYear','feriasNextYear',
   'doLogout','doLogin','toggleLoginPassVis','checkForcedPwd','saveForcedPwd','exportBackup','downloadBackupFromReminder','forceSync',
   'String','Number','parseInt','parseFloat','encodeURIComponent']);
 const RO_PREFIXOS=/^(render|show(?!Confirm)|close|cal(Week|Month)|shift)/;
@@ -4484,7 +4485,7 @@ function showView(v){
   if(v==='history')loadAuditLog();
   if(v==='tanques')renderTankView();
   if(v==='settings')renderSettings();
-  if(v==='graficos'){populateChartTankSelect();renderCharts();}
+  if(v==='graficos'){populateChartTankSelect();setChartPeriodo(_chartPeriodo);}
   if(v==='lancamentos'){initLancamentos();}
   if(v==='painel'){
     // Sempre inicia com a data de hoje ao entrar no painel
@@ -8210,6 +8211,33 @@ function onChartTankChange(){
   renderCharts();
 }
 
+// Período dos gráficos: '3m' (padrão), 'tudo' ou 'livre' (datas escolhidas à mão).
+// A escolha vale até recarregar a página; em '3m' a data inicial acompanha o dia de hoje.
+let _chartPeriodo='3m';
+function _data3Meses(){
+  const [y,m,d]=_hojeLocal().split('-').map(Number);
+  const ultimo=new Date(y,m-3,0).getDate(); // último dia do mês de destino (31/05 → 28/02)
+  const dt=new Date(y,m-4,Math.min(d,ultimo));
+  return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+}
+function setChartPeriodo(per){
+  _chartPeriodo=per;
+  if(per!=='livre'){
+    document.getElementById('chart-date-from').value=per==='3m'?_data3Meses():'';
+    document.getElementById('chart-date-to').value='';
+  }
+  [['3m','chart-per-3m'],['tudo','chart-per-tudo']].forEach(([k,id])=>{
+    const b=document.getElementById(id);
+    b.style.background=per===k?'var(--accent)':'var(--surface2)';
+    b.style.color=per===k?'#fff':'var(--text2)';
+  });
+  renderCharts();
+}
+function onChartDateChange(){setChartPeriodo('livre');}
+function _chartSemDados(msg,filtrado){
+  return`<div style="padding:30px 13px;text-align:center;color:var(--text3);font-size:13px;">${msg}${filtrado?`<br><button onclick="setChartPeriodo('tudo')" style="margin-top:12px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r-sm);padding:9px 14px;font-size:12px;color:var(--text2);cursor:pointer;">Ver todo o histórico</button>`:''}</div>`;
+}
+
 function renderCharts(){
   const val=document.getElementById('chart-tank-select').value;
   const cont=document.getElementById('charts-container');
@@ -8242,7 +8270,7 @@ function renderCharts(){
       });
     });
     const sorted=Object.values(byDate).sort((a,b)=>a.date.localeCompare(b.date));
-    if(!sorted.length){cont.innerHTML+='<div style="padding:30px;text-align:center;color:var(--text3);">Sem dados.</div>';return;}
+    if(!sorted.length){cont.innerHTML+=_chartSemDados(chartFrom||chartTo?'Sem dados neste período.':'Sem dados.',chartFrom||chartTo);return;}
     const labels=sorted.map(r=>formatDate(r.date));
     const ideal=sorted.map(r=>r.racaoIdealKg??null);
     const real=sorted.map(r=>r.racaoKg??null);
@@ -8282,7 +8310,7 @@ function renderCharts(){
     chartTitle+=` · Lote: ${loteFilter}`;
   }
 
-  if(off.length<1){cont.innerHTML=`<div style="padding:30px 13px;text-align:center;color:var(--text3);font-size:13px;">Sem dados para "${chartTitle}".</div>`;return;}
+  if(off.length<1){cont.innerHTML=_chartSemDados(`Sem dados para "${esc(chartTitle)}"${chartFrom||chartTo?' neste período':''}.`,chartFrom||chartTo);return;}
 
   const labels=off.map(r=>formatDate(r.date));
   const titulo=document.createElement('div');
