@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>KC System v7.100</title>
+<title>KC System v7.101</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
   <!-- PWA / Add to Home Screen -->
   <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWUzYTVmO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwZjRjOGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjEwMCIgZmlsbD0idXJsKCNiZykiLz4KICA8dGV4dCB4PSIyNTYiIHk9IjMxMCIgZm9udC1zaXplPSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcHBsZSBDb2xvciBFbW9qaSxTZWdvZSBVSSBFbW9qaSxOb3RvIENvbG9yIEVtb2ppIj7wn5CfPC90ZXh0Pgo8L3N2Zz4=">
@@ -453,7 +453,7 @@ input[type="number"]{-moz-appearance:textfield;}
     <div class="topbar-right">
       <!-- Versão + sync -->
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:1px;">
-        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.100</div>
+        <div style="font-size:9px;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:0.5px;">v7.101</div>
         <div id="sync-indicator" style="display:flex;align-items:center;gap:3px;cursor:pointer;" onclick="forceSync()" title="Clique para sincronizar">
           <span id="sync-dot" style="width:6px;height:6px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>
           <span id="sync-text" style="font-size:8px;color:rgba(255,255,255,0.35);white-space:nowrap;">—</span>
@@ -507,6 +507,7 @@ input[type="number"]{-moz-appearance:textfield;}
           <option value="ph">🔬 pH</option>
           <option value="qty">🐟 Qtd. de Peixes</option>
           <option value="bio">⚖️ Biometria (g)</option>
+          <option value="tamanho">📏 Tamanho (cm)</option>
           <option value="mort">💀 Mortalidade</option>
           <option id="lanc-opt-racaoIdealKg" value="racaoIdealKg">🌾 Ração Ideal (kg)</option>
           <option value="racaoReal">🌾 Ração Real / Sobra (kg)</option>
@@ -1138,7 +1139,7 @@ input[type="number"]{-moz-appearance:textfield;}
           </select>
           <div style="display:flex;align-items:center;gap:4px;">
             <button onclick="shiftColetaDate(-1)" style="background:rgba(255,255,255,0.1);border:1.5px solid var(--border2);border-radius:8px;width:30px;height:36px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2);">‹</button>
-            <input type="date" id="coleta-date" class="lancamento-date-input">
+            <input type="date" id="coleta-date" class="lancamento-date-input" onchange="_coletaDataMudou()">
             <button onclick="shiftColetaDate(1)" style="background:rgba(255,255,255,0.1);border:1.5px solid var(--border2);border-radius:8px;width:30px;height:36px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--text2);">›</button>
           </div>
           <button class="lancamento-save-btn" onclick="limparColeta()" style="background:transparent;border:1.5px solid var(--border2);color:var(--text2);margin-right:6px;">Limpar</button>
@@ -1573,7 +1574,7 @@ function fNum(val,decimals=null){
   return n.toLocaleString('pt-BR',{minimumFractionDigits:dec,maximumFractionDigits:dec});
 }
 // Formata por campo com casas decimais fixas definidas
-const FIELD_DECIMALS={temp:1,o2:1,amonia:2,ph:2,sobraKg:2};
+const FIELD_DECIMALS={temp:1,o2:1,amonia:2,ph:2,sobraKg:2,tamanho:3};
 function fField(field,val){
   if(val==null||val===''||isNaN(val))return'—';
   if(field==='racaoIdealKg'||field==='racaoKg'||field==='sobraKg')return fKg(val,2);
@@ -1582,6 +1583,8 @@ function fField(field,val){
   return fNum(val);
 }
 function numOrNull(s){const v=parseFloat(s);return isNaN(v)?null:v;}
+// Tamanho do peixe: sempre em cm, 3 casas decimais (coluna tamanho_cm)
+function tam3(v){return v==null||v===''||isNaN(v)?null:Math.round(Number(v)*1000)/1000;}
 function intOrNull(s){const v=parseInt(s);return isNaN(v)?null:v;}
 const GROUPS=[
   {id:'escavados',name:'Escavados',icon:'🟫',shape:'rect',paired:true,tanks:Array.from({length:15},(_,i)=>({num:i+1,name:`Tanque ${i+1}`,shape:'rect',volume:600,large:false}))},
@@ -1882,6 +1885,7 @@ function recToTankRow(rec, reason){
     mort:          rec.mort!=null?parseInt(rec.mort):null,
     qty:           rec.qty!=null?parseInt(rec.qty):null,
     bio:           rec.bio??null,
+    tamanho_cm:    tam3(rec.tamanho),
     racao_id:      rec.racao||rec.racao_id||null,
     // Só as colunas em kg — o trigger do banco preenche as antigas *_g para versões anteriores
     racao_ideal_kg:kg3(rec.racaoIdealKg),
@@ -1930,6 +1934,7 @@ function tankRowToRec(row){
     mort:         row.mort,
     qty:          row.qty,
     bio:          row.bio,
+    tamanho:      tam3(row.tamanho_cm),
     racao:        row.racao_id,
     racaoIdealKg: kg3(row.racao_ideal_kg),
     sobraKg:      kg3(row.sobra_kg),
@@ -3149,7 +3154,8 @@ function renderColeta(){
   // Mostra campo lote só para desova
   loteRow.style.display=param==='desova'?'block':'none';
 
-  const matTanks=tanks.filter(t=>t.matrizes&&!t.empty).sort((a,b)=>(a.num||0)-(b.num||0));
+  const dataColeta=dateEl?.value||new Date().toISOString().split('T')[0];
+  const matTanks=tanks.filter(t=>t.matrizes&&tankPodeLancar(t,dataColeta)).sort((a,b)=>(a.num||0)-(b.num||0));
 
   if(param==='desova'){
     // Por hapa
@@ -3285,6 +3291,16 @@ function renderColeta(){
       }).join('');
     }
   }
+}
+
+// Mudou a data da coleta: refaz a lista de tanques ativos na data, mantendo o que já foi digitado
+function _coletaDataMudou(){
+  if(document.getElementById('coleta-param')?.value!=='desova')return;
+  const chave=i=>i.dataset.tank+'|'+i.dataset.hapa+'|'+i.dataset.field;
+  const campos=()=>[...document.querySelectorAll('#coleta-tbody input.coleta-input')];
+  const antes=new Map(campos().map(i=>[chave(i),i.value]));
+  renderColeta();
+  campos().forEach(i=>{if(antes.has(chave(i)))i.value=antes.get(chave(i));});
 }
 
 function limparColeta(){
@@ -3775,6 +3791,7 @@ function onRealtimeRecord(rec){
   } else {
     records.push(rec);
   }
+  if(_isEventoStatus(rec))_tankHistSig='';
 
   renderTankView();updateMapSub();
 
@@ -4065,7 +4082,7 @@ function _updateSyncText(){
   let timeStr=diffMin===0?'agora':diffMin===1?'1min':`${diffMin}min`;
   if(_lastSyncRec){
     const fieldMap={temp:'Temp',o2:'O₂',amonia:'Amônia',ph:'pH',mort:'Mort',
-      qty:'Peixes',bio:'Bio',racaoKg:'Ração',desovaFemeas:'Coleta'};
+      qty:'Peixes',bio:'Bio',tamanho:'Tam',racaoKg:'Ração',desovaFemeas:'Coleta'};
     const field=Object.keys(fieldMap).find(k=>_lastSyncRec[k]!=null);
     const tankShort=(_lastSyncRec.tankName||'').replace('Tanque ','TQ');
     const userShort=(_lastSyncRec.user||_lastSyncRec.username||'').split(' ')[0];
@@ -4510,11 +4527,28 @@ function tankStatus(id){
   if((l.o2&&l.o2<(LIMITS.o2.min||5)+1)||isAlert(l.amonia,'amonia'))return'warn';
   return'ok';
 }
+// ── Eventos de ativação/desativação ('empty_<tankId>_<ts>') ─────────────────
+// Ficam em tank_records junto dos lançamentos. Evento "puro" = sem nenhum dado medido.
+// Um evento nunca pode esconder, receber nem substituir o lançamento do mesmo dia.
+const _CAMPOS_DADO=['temp','o2','amonia','ph','qty','bio','tamanho','racaoIdealKg','sobraKg','racaoKg','tratosIdeal','tratos','machos','femeas','trocaAguaIdealH'];
+function _isEventoStatus(r){return !!r?.id&&r.id.startsWith('empty_');}
+function _eventoPuro(r){return _isEventoStatus(r)&&!r.mort&&!r.racaoLancada&&_CAMPOS_DADO.every(k=>r[k]==null);}
+// Eventos antigos que receberam dados do dia: tira os dados (com cópia no histórico) e mantém o evento
+async function _limparDadosEvento(r){
+  _historicoVersao(r);
+  _CAMPOS_DADO.forEach(k=>{r[k]=null;});
+  r.mort=0;r.racao='';r.aditivos=null;r.racaoLancada=null;r._changedFields=undefined;
+  return saveTankRecord_sb(r);
+}
 // Retorna apenas o registro oficial (último por dia) para cada dia, ordenado por data
 // Se tankId tiver hapas, pode filtrar por hapa (null = consolidado = soma)
 function getOfficialRecords(tankId, hapa=undefined){
   const byDay={};
   let recs=records.filter(r=>r.tankId===tankId&&!r.overridden);
+  if(recs.some(_eventoPuro)){
+    const diasComDado=new Set(recs.filter(r=>!_eventoPuro(r)&&!r.isTrocaAgua).map(r=>r.date));
+    recs=recs.filter(r=>!(_eventoPuro(r)&&diasComDado.has(r.date)));
+  }
   if(hapa!==undefined&&hapa!==null){
     // Hapa específico — usa == para aceitar tanto string "1" quanto número 1
     recs=recs.filter(r=>r.hapa==hapa);
@@ -4538,6 +4572,12 @@ function getOfficialRecords(tankId, hapa=undefined){
         if(r.bio!=null&&r.qty!=null){
           const prevBio=d.bio||0;const prevQty=d.qty-r.qty||0;
           d.bio=(prevBio*prevQty+r.bio*r.qty)/(prevQty+r.qty);
+        }
+        // Tamanho: média simples dos hapas que têm medida no dia
+        if(r.tamanho!=null){
+          const c=d._cntTam??(d.tamanho!=null?1:0);
+          d.tamanho=tam3(((d.tamanho||0)*c+r.tamanho)/(c+1));
+          d._cntTam=c+1;
         }
         // Média por campo com contador independente — evita divisão errada
         // quando temp/O₂/amônia vêm de um subconjunto dos hapas.
@@ -4604,7 +4644,7 @@ function lastRecHapaMatrizes(id,hapa){
   return Object.keys(merged).length?merged:hapaRecs[hapaRecs.length-1];
 }
 function recForDate(tankId,date,hapa=null){
-  let dayRecs=records.filter(r=>r.tankId===tankId&&r.date===date&&!r.overridden&&!r.isTrocaAgua);
+  let dayRecs=records.filter(r=>r.tankId===tankId&&r.date===date&&!r.overridden&&!r.isTrocaAgua&&!_eventoPuro(r));
   if(hapa!=null)dayRecs=dayRecs.filter(r=>r.hapa==hapa); // == aceita string ou número
   else{const tank=tanks.find(t=>t.id===tankId);if(!tank?.hapas)dayRecs=dayRecs.filter(r=>!r.hapa);}
   if(!dayRecs.length)return null;
@@ -4717,12 +4757,13 @@ function renderSheetBody(){const body=document.getElementById('sheet-body');if(a
 
 // ===== REGISTRO FORM =====
 function buildRegistroForm(){
-  // Bloqueia se tanque vazio
-  if(activeTank?.empty){
+  // Tanque vazio: abre no dia da desativação (dias em que esteve ativo continuam liberados)
+  const vazioDesde=activeTank?.empty?_statusAtual(activeTank).desde:null;
+  if(activeTank?.empty&&(!vazioDesde||!tankPodeLancar(activeTank,vazioDesde))){
     return`<div style="text-align:center;padding:40px 20px;">
       <div style="font-size:40px;margin-bottom:12px;">🚫</div>
       <div style="font-size:16px;font-weight:700;color:var(--text2);">Tanque Vazio</div>
-      <div style="font-size:13px;color:var(--text3);margin-top:6px;">Este tanque está marcado como vazio.<br>Reative em Configurar para lançar registros.</div>
+      <div style="font-size:13px;color:var(--text3);margin-top:6px;">Ative o tanque em Configurar para lançar registros.</div>
     </div>`;
   }
   const today=new Date().toISOString().split('T')[0];
@@ -4737,10 +4778,19 @@ function buildRegistroForm(){
       </div>
     </div>`;
   }
-  return buildRegistroFormForDate(today);
+  return buildRegistroFormForDate(vazioDesde||today);
 }
 
 function buildRegistroFormForDate(date){
+  if(!tankPodeLancar(activeTank,date)){
+    return`<div class="form-section"><div class="form-section-title">Identificação</div>
+      <div class="form-field full"><label>Data</label><input type="date" id="reg-date" value="${date}" onchange="onDateChange()"></div></div>
+      <div style="text-align:center;padding:24px 20px;">
+        <div style="font-size:32px;margin-bottom:8px;">🚫</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text2);">${esc(activeTank.name)} estava vazio em ${formatDate(date)}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:6px;">Escolha outra data ou corrija a data de ativação/desativação em Configurar.</div>
+      </div>`;
+  }
   const hapa=activeHapa;
   const hapaName=hapa?hapaLabel(activeTank,hapa):null;
   const last=hapa?lastRecHapa(activeTank.id,hapa):lastRec(activeTank.id);
@@ -4755,6 +4805,8 @@ function buildRegistroFormForDate(date){
   const lastLote=src?.lote||last?.lote||activeTank.lote||'';
   const lastQty=src?.qty??last?.qty??'';
   const lastBio=src?.bio??last?.bio??'';
+  // Tamanho: só mostra a última medida como dica — não pré-preenche, para não gravar medida que não foi feita no dia
+  const lastTam=lastValFor(activeTank.id,'tamanho',hapa,date);
   const lastRacaoNome=src?.racao||last?.racao||'';
   const lastRacaoIdeal=src?.racaoIdealKg??last?.racaoIdealKg??'';
   // Sobra: só do registro existente (não pré-preenche do dia anterior)
@@ -4778,7 +4830,10 @@ function buildRegistroFormForDate(date){
   const admBadge=`<span style="font-size:9px;color:var(--accent);font-weight:700;background:var(--accent-dim);border-radius:6px;padding:1px 5px;">ADM</span>`;
   const opBadge=`<span style="font-size:9px;color:var(--ok);font-weight:700;background:var(--ok-dim);border-radius:6px;padding:1px 5px;">OP</span>`;
 
-  return `${existsBanner}${hapaBanner}
+  const stVazio=activeTank.empty?_statusAtual(activeTank).desde:null;
+  const vazioBanner=stVazio?`<div class="rec-exists-banner">🚫 Tanque vazio desde ${formatDate(stVazio)}. Você pode lançar nos dias em que ele esteve ativo.</div>`:'';
+
+  return `${vazioBanner}${existsBanner}${hapaBanner}
   <div class="form-section"><div class="form-section-title">Identificação</div><div class="form-grid">
     <div class="form-field full"><label>Lote</label><input type="text" id="reg-lote" placeholder="Ex: Lote A - Jan/25" value="${lastLote}" onchange="updateTankLote(this.value)"></div>
     <div class="form-field full"><label>Data</label><input type="date" id="reg-date" value="${date}" onchange="onDateChange()"></div>
@@ -4792,7 +4847,8 @@ function buildRegistroFormForDate(date){
   <div class="form-section"><div class="form-section-title">Estoque</div><div class="form-grid">
     <div class="form-field"><label>Mortalidade do dia</label><input type="number" id="reg-mort" placeholder="0" inputmode="numeric" value="${lastMort}" oninput="calcQty()"></div>
     <div class="form-field"><label>Qtd. de peixes <span style="font-size:10px;color:var(--text3);">(auto)</span></label><input type="number" id="reg-qty" placeholder="—" inputmode="numeric" value="${lastQty}"></div>
-    <div class="form-field full"><label>Biometria (g)</label><input type="number" id="reg-bio" placeholder="250" step="0.1" inputmode="decimal" value="${lastBio}"></div>
+    <div class="form-field"><label>Biometria (g)</label><input type="number" id="reg-bio" placeholder="250" step="0.1" inputmode="decimal" value="${lastBio}"></div>
+    <div class="form-field"><label>Tamanho (cm)</label><input type="number" id="reg-tamanho" placeholder="${lastTam!=null?'Último: '+fNum(lastTam,3):'12.500'}" step="0.001" min="0" inputmode="decimal" value="${src?.tamanho??''}"></div>
     ${activeTank?.matrizes?`
     <div class="form-field" style="grid-column:1/-1;"><div style="height:1px;background:var(--border);margin:4px 0 10px;"></div><div style="font-size:11px;font-weight:700;color:#7c3aed;margin-bottom:8px;">🧬 Matrizes</div></div>
     <div class="form-field"><label>♂ Machos</label><input type="number" id="reg-machos" placeholder="0" inputmode="numeric" value="${src?.machos??last?.machos??''}" oninput="calcQtyMatrizes()"></div>
@@ -4877,6 +4933,7 @@ function collectRecord(){
     mort:parseInt(document.getElementById('reg-mort').value)||0,
     qty:intOrNull(document.getElementById('reg-qty').value),
     bio:numOrNull(document.getElementById('reg-bio').value),
+    tamanho:tam3(numOrNull(document.getElementById('reg-tamanho')?.value)),
     racao:document.getElementById('reg-racao').value,
     racaoIdealKg:ideal,
     sobraKg:sobra,
@@ -4894,6 +4951,7 @@ async function saveRecord(){
   if(!activeTank)return;
   const rec=collectRecord();
   const date=rec.date;
+  if(!tankPodeLancar(activeTank,date)){showToast(date?`${activeTank.name} estava vazio em ${formatDate(date)}`:'Selecione a data','error');return;}
   const existing=recForDate(activeTank.id,date,activeHapa);
 
   if(existing){
@@ -4903,7 +4961,7 @@ async function saveRecord(){
 Salvar manterá o original no histórico e usará este como o registro oficial do dia.`,
       async()=>{
         // Merge: campos não preenchidos no novo registro herdam o valor existente
-        ['temp','o2','amonia','ph','qty','bio','racaoIdealKg','sobraKg','racaoKg','tratosIdeal','tratos','machos','femeas'].forEach(f=>{
+        ['temp','o2','amonia','ph','qty','bio','tamanho','racaoIdealKg','sobraKg','racaoKg','tratosIdeal','tratos','machos','femeas'].forEach(f=>{
           if(rec[f]==null && existing[f]!=null) rec[f]=existing[f];
         });
         if(!rec.racao  && existing.racao)  rec.racao=existing.racao;
@@ -4914,7 +4972,9 @@ Salvar manterá o original no histórico e usará este como o registro oficial d
         if(!rec.aditivos?.length && existing.aditivos?.length) rec.aditivos=existing.aditivos;
 
         const idx=records.findIndex(r=>r.id===existing.id);
-        if(idx>=0){
+        if(idx>=0&&_isEventoStatus(existing)){
+          await _limparDadosEvento(existing); // preserva o evento de ativação/desativação
+        } else if(idx>=0){
           records[idx].overridden=true;
           await archiveTankRecord(records[idx]);
           records.splice(idx,1);
@@ -4973,6 +5033,7 @@ function buildHistoricoEl(){
     mort:{l:'Mortalidade',fmt:v=>fNum(v)+' un'},
     qty:{l:'Qtd. Peixes',fmt:v=>fNum(v)+' un'},
     bio:{l:'Biometria',fmt:v=>fNum(v)+' g'},
+    tamanho:{l:'Tamanho',fmt:v=>fNum(v,3)+' cm'},
     racaoIdealKg:{l:'Ração Ideal',fmt:v=>fKg(v)},
     sobraKg:{l:'Sobra',fmt:v=>fKg(v)},
     racaoKg:{l:'Ração Real',fmt:v=>fKg(v)},
@@ -5144,16 +5205,7 @@ function buildConfigForm(){
     </div>
   </div>
   <div class="form-section"><div class="form-section-title">Status do Tanque</div>
-    <div class="hapa-toggle-row">
-      <div>
-        <div class="hapa-toggle-label">🚫 Tanque Vazio</div>
-        <div class="hapa-toggle-sub">Bloqueia novos registros e lançamentos</div>
-      </div>
-      <label class="toggle-switch">
-        <input type="checkbox" id="cfg-empty" ${t.empty?'checked':''} onchange="toggleEmptyTank(this.checked)">
-        <span class="toggle-slider"></span>
-      </label>
-    </div>
+    ${_statusTanqueHtml(t)}
     <div class="hapa-toggle-row">
       <div>
         <div class="hapa-toggle-label">🧬 Contém Matrizes</div>
@@ -5175,34 +5227,6 @@ function toggleHapasInput(on){
   if(on) updateHapaNameFields();
 }
 
-async function toggleEmptyTank(empty){
-  if(!activeTank)return;
-  const prev=!!activeTank.empty;
-  if(prev===empty)return;
-  activeTank.empty=empty;
-  const today=new Date().toISOString().split('T')[0];
-  if(!empty){activeTank.activatedAt=today;activeTank.deactivatedAt=null;}
-  else{activeTank.deactivatedAt=today;}
-  save();
-  _startActionPopup(empty?'Marcando como vazio...':'Reativando tanque...');
-  const okT=await saveOneTank_sb(activeTank).catch(()=>false);
-  const rec={
-    id:'empty_'+activeTank.id+'_'+Date.now(),
-    tankId:activeTank.id,tankName:activeTank.name,
-    date:new Date().toISOString().split('T')[0],
-    user:currentUser.name,username:currentUser.username,
-    timestamp:new Date().toISOString(),
-    lote:'',temp:null,o2:null,amonia:null,ph:null,mort:0,
-    qty:null,bio:null,racao:'',racaoIdealKg:null,sobraKg:null,racaoKg:null,
-    tratosIdeal:null,tratos:null,
-    obs:empty?'🚫 Tanque marcado como VAZIO':'✅ Tanque reativado',
-    overridden:false,hapa:null,
-  };
-  const okR=await saveOneRecord(rec);
-  renderTankView();updateMapSub();
-  _endActionPopup(okT&&okR,empty?`${activeTank.name} marcado como vazio`:`${activeTank.name} reativado`,okT?'':'Falha ao sincronizar com o servidor — tente novamente.');
-}
-
 async function toggleModoComercial(on){
   _modoComercial=!!on;
   await sbUpsert('perfis',{id:currentUser.id,modo_comercial:_modoComercial});
@@ -5219,7 +5243,7 @@ async function toggleModoComercial(on){
 // para reconstituir o histórico, em vez do estado atual (t.empty), que só reflete "agora".
 // activatedAt/deactivatedAt guardam só a ÚLTIMA ativação/desativação (são sobrescritos),
 // então o histórico vem de:
-//  1) registros de evento gravados por toggleEmptyTank ('empty_<tankId>_<ts>', obs "VAZIO"/"reativado");
+//  1) registros de evento gravados por _gravarStatusTanque ('empty_<tankId>_<ts>', obs "VAZIO"/"reativado");
 //  2) estado atual do tanque (empty/activatedAt/deactivatedAt) como último evento;
 //  3) "blocos de atividade": dias com lançamento separados por até 7 dias — cobre
 //     reativações antigas não registradas sem tornar o tanque ativo para sempre.
@@ -5235,8 +5259,8 @@ function _tankHist(t){
   const eventos=[], dias=new Set();
   records.forEach(r=>{
     if(r.tankId!==t.id||!r.date)return;
-    if(r.id?.startsWith(prefix))eventos.push({date:r.date,ts:+r.id.slice(prefix.length)||0,on:!/VAZIO/i.test(r.obs||'')});
-    else dias.add(r.date);
+    if(r.id?.startsWith(prefix))eventos.push({id:r.id,date:r.date,ts:+r.id.slice(prefix.length)||0,on:!/VAZIO/i.test(r.obs||'')});
+    if(!_eventoPuro(r))dias.add(r.date); // evento antigo com dados do dia também conta como lançamento
   });
   eventos.sort((a,b)=>a.date.localeCompare(b.date)||a.ts-b.ts);
   const diasOrd=[...dias].sort();
@@ -5273,14 +5297,181 @@ function tankFirstDay(t){return _tankHist(t).inicio;}
 function tankWasActiveOn(t,ds){
   const h=_tankHist(t);
   if(h.dias.has(ds))return true;                                  // teve lançamento no dia
-  if(h.blocos.some(b=>b.ini<=ds&&ds<=b.fim))return true;          // dentro de um bloco de atividade
-  let ultimo=null;
-  for(const e of h.eventos){if(e.date<=ds)ultimo=e;else break;}
+  let ultimo=null,proximo=null;
+  for(const e of h.eventos){if(e.date<=ds)ultimo=e;else{proximo=e;break;}}
+  // Desativação e reativação registradas, sem lançamento no meio: estava vazio (mesmo em pausa curta)
+  const pausaRegistrada=ultimo&&!ultimo.on&&proximo?.on&&!ultimo.inferido&&!proximo.inferido
+    &&!_lancouEntre(h,ultimo.date,ds);
+  if(!pausaRegistrada&&h.blocos.some(b=>b.ini<=ds&&ds<=b.fim))return true; // dentro de um bloco de atividade
   if(ultimo)return ultimo.on;
   // Antes do primeiro evento: se ele foi uma desativação, o tanque estava ativo até ali
   const prim=h.eventos[0];
   if(prim)return !prim.on&&!!h.inicio&&h.inicio<=ds;
   return !t.empty&&!!h.inicio&&h.inicio<=ds;
+}
+
+// Houve lançamento depois de 'ini' e até 'fim'?
+function _lancouEntre(h,ini,fim){for(const d of h.dias)if(d>ini&&d<=fim)return true;return false;}
+
+// Pode lançar neste tanque nesta data? Vale o status NA DATA, não o de hoje: tanque vazio aceita
+// lançamentos dos dias em que esteve ativo, inclusive no próprio dia da desativação.
+function tankPodeLancar(t,ds){
+  if(!t||!ds)return false;
+  if(tankWasActiveOn(t,ds))return true;
+  const h=_tankHist(t);
+  let ult=null,prox=null;
+  for(const e of h.eventos){if(e.date<=ds)ult=e;else{prox=e;break;}}
+  if(!ult)return prox?(!prox.on||(!!prox.inferido&&!t.empty)):!t.empty;
+  if(ult.on||ult.date===ds)return true;
+  // Vazio → vazio: a reativação do meio não ficou gravada; vale a partir dela ou do 1º lançamento
+  if(prox&&!prox.on)return _lancouEntre(h,ult.date,ds)||!!(t.activatedAt&&t.activatedAt>ult.date&&t.activatedAt<=ds);
+  return false;
+}
+
+// Data local (YYYY-MM-DD) — toISOString() vira o dia às 21h
+function _hojeLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// Último evento gravado que corresponde ao status atual, e o evento anterior a ele
+function _statusAtual(t){
+  const evs=_tankHist(t).eventos.filter(e=>!e.inferido);
+  const ult=evs[evs.length-1];
+  const ev=ult&&ult.on===!t.empty?ult:null;
+  const stamp=(t.empty?t.deactivatedAt:t.activatedAt)||null;
+  const evAtual=ev&&(!stamp||stamp===ev.date)?ev:null;
+  const ant=evAtual?evs[evs.length-2]:ult;
+  return{desde:evAtual?.date||stamp,evento:evAtual,anterior:ant||null};
+}
+function _tagVazio(t){
+  if(!t.empty)return'';
+  const d=_statusAtual(t).desde;
+  return` <span style="font-size:9px;background:#b0bec5;color:#fff;border-radius:6px;padding:1px 5px;font-weight:700;">VAZIO${d?' desde '+formatDate(d).slice(0,5):''}</span>`;
+}
+
+function _statusTanqueHtml(t){
+  const st=_statusAtual(t),hoje=_hojeLocal(),vazio=!!t.empty;
+  const inp='flex:1;min-width:140px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;color:var(--text);font-size:15px;outline:none;';
+  const btn='border:none;border-radius:var(--r-sm);padding:11px 18px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;';
+  return`<div style="padding:4px 0 12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div class="hapa-toggle-label">${vazio?'🚫 Vazio':'🟢 Ativo'}${st.desde?' desde '+formatDate(st.desde):''}</div>
+      ${st.desde?`<button onclick="abrirCorrigirStatus()" style="background:none;border:none;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer;padding:4px;">✏️ Corrigir data</button>`:''}
+    </div>
+    <div id="cfg-status-corrigir" style="display:none;margin-top:8px;padding:10px;background:var(--surface2);border-radius:var(--r-sm);">
+      <div class="hapa-toggle-sub" style="margin-bottom:6px;">Data correta da ${vazio?'desativação':'ativação'} atual</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="date" id="cfg-status-corr-data" value="${st.desde||''}" max="${hoje}" style="${inp}">
+        <button onclick="corrigirDataStatus()" style="${btn}background:var(--accent);">Salvar data</button>
+      </div>
+    </div>
+    <div class="hapa-toggle-sub" style="margin:10px 0 6px;">${vazio?'Ativar a partir de':'Desativar a partir de'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <input type="date" id="cfg-status-data" value="${hoje}" max="${hoje}" style="${inp}">
+      <button onclick="mudarStatusTanque(${vazio})" style="${btn}background:${vazio?'var(--ok)':'var(--danger)'};">${vazio?'Ativar':'Desativar'}</button>
+    </div>
+    <div class="hapa-toggle-sub" style="margin-top:6px;">Lançamentos dos dias em que o tanque esteve ativo continuam liberados.</div>
+  </div>`;
+}
+function abrirCorrigirStatus(){
+  const el=document.getElementById('cfg-status-corrigir');
+  if(el)el.style.display=el.style.display==='none'?'block':'none';
+}
+function _dataStatusValida(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')){showToast('Selecione a data','error');return false;}
+  if(d>_hojeLocal()){showToast('A data não pode ser no futuro','error');return false;}
+  return true;
+}
+// Aviso quando se desativa numa data que já tem lançamentos depois dela
+function _avisoLancamentosDepois(t,data){
+  const dias=[...new Set(records.filter(r=>r.tankId===t.id&&!r.overridden&&r.date>data&&!_eventoPuro(r)).map(r=>r.date))].sort();
+  if(!dias.length)return'';
+  return`\n\n⚠️ Existem lançamentos depois dessa data (${dias.length} dia${dias.length>1?'s':''}, até ${formatDate(dias[dias.length-1])}). Eles não serão apagados, e o tanque continua aparecendo como ativo nesses dias.`;
+}
+
+function mudarStatusTanque(ativar){
+  const t=activeTank;
+  if(!t||!!t.empty!==ativar)return;
+  const data=document.getElementById('cfg-status-data')?.value;
+  if(!_dataStatusValida(data))return;
+  const desde=_statusAtual(t).desde;
+  if(desde&&data<desde){
+    showToast(`${t.name} foi ${ativar?'desativado':'ativado'} em ${formatDate(desde)} — use uma data igual ou posterior, ou corrija aquela data`,'error');
+    return;
+  }
+  showConfirm(`${ativar?'Ativar':'Desativar'} ${t.name}`,
+    `${ativar?'O tanque ficará ativo':'O tanque ficará vazio'} a partir de ${formatDate(data)}.${ativar?'':_avisoLancamentosDepois(t,data)}`,
+    ()=>_gravarStatusTanque(t,ativar,data),{okLabel:ativar?'Ativar':'Desativar'});
+}
+
+function _novoEventoStatus(t,ativar,data){
+  return{
+    id:'empty_'+t.id+'_'+Date.now(),
+    tankId:t.id,tankName:t.name,date:data,
+    user:currentUser.name,username:currentUser.username,
+    timestamp:new Date().toISOString(),
+    lote:'',temp:null,o2:null,amonia:null,ph:null,mort:0,
+    qty:null,bio:null,racao:'',racaoIdealKg:null,sobraKg:null,racaoKg:null,
+    tratosIdeal:null,tratos:null,
+    obs:ativar?'✅ Tanque reativado':'🚫 Tanque marcado como VAZIO',
+    overridden:false,hapa:null,
+  };
+}
+// Grava os campos de status do tanque; se o servidor recusar, desfaz para a tela não ficar diferente do banco
+async function _salvarCamposStatus(t,campos){
+  const antes={empty:t.empty,activatedAt:t.activatedAt,deactivatedAt:t.deactivatedAt};
+  Object.assign(t,campos);
+  const ok=await saveOneTank_sb(t).catch(()=>false);
+  if(!ok)Object.assign(t,antes);
+  save();
+  return ok;
+}
+const _EVENTO_PENDENTE='O registro do evento será reenviado automaticamente quando a conexão melhorar.';
+async function _gravarStatusTanque(t,ativar,data){
+  _startActionPopup(ativar?'Ativando tanque...':'Desativando tanque...');
+  const ok=await _salvarCamposStatus(t,ativar?{empty:false,activatedAt:data,deactivatedAt:null}:{empty:true,deactivatedAt:data});
+  const okEv=ok&&await saveOneRecord(_novoEventoStatus(t,ativar,data));
+  _aposMudarStatus();
+  _endActionPopup(ok,ok?`${t.name} ${ativar?'ativado':'desativado'} em ${formatDate(data)}`:'Não foi possível salvar',!ok?'Nada foi alterado. Verifique a conexão e tente novamente.':okEv?'':_EVENTO_PENDENTE);
+}
+
+// Corrige a data da ativação/desativação atual
+function corrigirDataStatus(){
+  const t=activeTank;if(!t)return;
+  const data=document.getElementById('cfg-status-corr-data')?.value;
+  if(!_dataStatusValida(data))return;
+  const st=_statusAtual(t),oque=t.empty?'desativação':'ativação';
+  if(data===st.desde){showToast('A data já é essa','error');return;}
+  if(st.anterior&&data<st.anterior.date){
+    showToast(`A ${oque} não pode ser antes de ${formatDate(st.anterior.date)}, quando o tanque foi ${st.anterior.on?'ativado':'desativado'}`,'error');
+    return;
+  }
+  showConfirm('Corrigir data',`${t.name}: ${oque} de ${formatDate(st.desde)} para ${formatDate(data)}.${t.empty?_avisoLancamentosDepois(t,data):''}`,
+    ()=>_gravarCorrecaoStatus(t,st.evento?.id||null,data),{okLabel:'Corrigir'});
+}
+async function _gravarCorrecaoStatus(t,eventoId,data){
+  _startActionPopup('Corrigindo data...');
+  const ok=await _salvarCamposStatus(t,t.empty?{deactivatedAt:data}:{activatedAt:data});
+  let okEv=ok;
+  if(ok){
+    const ev=eventoId?records.find(r=>r.id===eventoId):null;
+    if(!ev){
+      okEv=await saveOneRecord(_novoEventoStatus(t,!t.empty,data)); // evento original não ficou gravado: recria
+    } else {
+      if(!_eventoPuro(ev)){
+        // Evento antigo que recebeu dados do dia: os dados ficam na data original, em registro próprio
+        await saveOneRecord({...ev,id:'lanc_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),obs:''});
+        await _limparDadosEvento(ev);
+      }
+      ev.date=data;ev.timestamp=new Date().toISOString();
+      ev.user=currentUser.name;ev.username=currentUser.username;
+      okEv=await saveTankRecord_sb(ev);
+    }
+  }
+  _aposMudarStatus();
+  _endActionPopup(ok,ok?'Data corrigida':'Não foi possível salvar',!ok?'Nada foi alterado. Verifique a conexão e tente novamente.':`${t.name}: ${t.empty?'vazio':'ativo'} desde ${formatDate(data)}`+(okEv?'':'. '+_EVENTO_PENDENTE));
+}
+function _aposMudarStatus(){
+  _tankHistSig=''; // eventos mudaram: refaz o histórico de status
+  renderTankView();updateMapSub();
+  if(activeTank&&activeTab==='configurar')renderSheetBody();
 }
 
 function updateHapaNameFields(){
@@ -5594,6 +5785,7 @@ function renderGlobalHistory(){
     mort:{l:'Mortalidade',fmt:v=>fNum(v)+' un'},
     qty:{l:'Qtd. Peixes',fmt:v=>fNum(v)+' un'},
     bio:{l:'Biometria',fmt:v=>fNum(v)+' g'},
+    tamanho:{l:'Tamanho',fmt:v=>fNum(v,3)+' cm'},
     racaoIdealKg:{l:'Ração Ideal',fmt:v=>fKg(v)},
     sobraKg:{l:'Sobra',fmt:v=>fKg(v)},
     racaoKg:{l:'Ração Real',fmt:v=>fKg(v)},
@@ -5728,6 +5920,7 @@ const LANC_PARAMS={
   ph:       {label:'pH',                unit:'',     step:'0.1', inputmode:'decimal'},
   qty:      {label:'Qtd. Peixes',       unit:'un',   step:'1',   inputmode:'numeric'},
   bio:      {label:'Biometria',         unit:'g',    step:'0.01',inputmode:'decimal'},
+  tamanho:  {label:'Tamanho',           unit:'cm',   step:'0.001',inputmode:'decimal'},
   mort:     {label:'Mortalidade',       unit:'un',   step:'1',   inputmode:'numeric'},
   racaoIdealKg:{label:'Ração Ideal',     unit:'kg',   step:'0.0001',inputmode:'decimal'},
   racaoReal:{label:'Ração Real/Sobra',  unit:'kg',   step:'0.0001',inputmode:'decimal'},
@@ -5798,7 +5991,7 @@ function renderLancamentos(){
   if(param==='trocaAguaIdealH'){
     const date=document.getElementById('lanc-date')?.value||new Date().toISOString().split('T')[0];
     const inputStyle='background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:8px 10px;font-size:15px;color:var(--text);width:90px;outline:none;text-align:center;';
-    const allTks=[...tanks].filter(t=>!t.empty)
+    const allTks=[...tanks].filter(t=>tankPodeLancar(t,date))
       .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
     tbody.innerHTML=`
     <tr style="background:var(--surface2);">
@@ -5812,7 +6005,7 @@ function renderLancamentos(){
       const rowBg=cur!=null?'background:rgba(234,179,8,0.06);':'';
       const badge=cur!=null?`<span style="font-size:9px;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:700;">⚠️ Já lançado: ${fNum(cur,1)}h</span>`:'';
       return`<tr style="${rowBg}">
-        <td style="padding:8px;font-size:13px;font-weight:600;color:var(--text);">${esc(t.name)}${badge}</td>
+        <td style="padding:8px;font-size:13px;font-weight:600;color:var(--text);">${esc(t.name)}${_tagVazio(t)}${badge}</td>
         <td style="padding:4px 8px;">
           <input type="number" class="lancamento-input" id="tai-${rid}" data-tank="${t.id}"
             min="0" step="0.5" inputmode="decimal" placeholder="—" style="${inputStyle}"
@@ -5825,7 +6018,7 @@ function renderLancamentos(){
 
   if(param==='trocaAgua'){
     const date=document.getElementById('lanc-date')?.value||new Date().toISOString().split('T')[0];
-    const activeTks=tanks.filter(t=>!t.empty&&records.some(r=>r.tankId===t.id))
+    const activeTks=tanks.filter(t=>tankPodeLancar(t,date)&&records.some(r=>r.tankId===t.id))
       .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
     const selStyle='background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;color:var(--text);width:100%;outline:none;';
     const timeStyle='background:var(--bg);border:1.5px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;color:var(--text);width:100%;outline:none;';
@@ -5845,7 +6038,7 @@ function renderLancamentos(){
       const rowBg=ex?'background:rgba(234,179,8,0.06);':'';
       const badge=ex?`<span style="font-size:9px;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 5px;margin-left:6px;font-weight:700;">⚠️ Já lançado</span>`:'';
       return`<tr style="${rowBg}">
-        <td style="padding:8px;font-size:13px;font-weight:600;color:var(--text);">${esc(t.name)}${badge}</td>
+        <td style="padding:8px;font-size:13px;font-weight:600;color:var(--text);">${esc(t.name)}${_tagVazio(t)}${badge}</td>
         <td style="padding:4px 8px;">
           <select id="ta-orig-${rid}" class="lanc-agua-input" data-tank="${t.id}" style="${selStyle}">
             <option value="">—</option>
@@ -5862,7 +6055,9 @@ function renderLancamentos(){
     return;
   }
 
-  const activeTanks=tanks.filter(t=>!t.empty&&records.some(r=>r.tankId===t.id))
+  // Tanques que estavam ativos NA DATA selecionada (não no status de hoje)
+  const dataLanc=document.getElementById('lanc-date')?.value||new Date().toISOString().split('T')[0];
+  const activeTanks=tanks.filter(t=>tankPodeLancar(t,dataLanc)&&records.some(r=>r.tankId===t.id))
     .sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'}));
 
   let rows=[];
@@ -5910,7 +6105,7 @@ function renderLancamentos(){
   const rowsHtml=rows.map((r,i)=>{
     const hapaLbl=r.hapaName?`<div class="lancamento-hapa-name">🪣 ${r.hapaName}</div>`:'';
     const hapaInfo=r.hapas>0?`<div class="lancamento-hapa-name" style="color:#7c3aed;">🪣 ${r.hapas} hapas</div>`:'';
-    const tankCell=`<td><div class="lancamento-tank-name">${r.tankName}</div>${hapaLbl}${hapaInfo}</td>`;
+    const tankCell=`<td><div class="lancamento-tank-name">${r.tankName}${_tagVazio(r.tank)}</div>${hapaLbl}${hapaInfo}</td>`;
 
     // Último valor — apenas da data selecionada
     let lastVal='';
@@ -6296,7 +6491,7 @@ async function _saveLancamentosInner(){
       const hapaNum=inp.dataset.hapa?parseInt(inp.dataset.hapa):null;
       const rowId=tankId.replace(/[^a-z0-9]/gi,'_');
       toSave.push({tankId,hapaNum,
-        value:parseFloat(inp.value),rowId,hapas:parseInt(inp.dataset.hapas||0),el:inp});
+        value:param==='tamanho'?tam3(parseFloat(inp.value)):parseFloat(inp.value),rowId,hapas:parseInt(inp.dataset.hapas||0),el:inp});
     });
   }
   if(!toSave.length){showToast('Nenhum valor preenchido','error');return;}
@@ -6563,6 +6758,8 @@ async function _doSaveLancamentos(toSave,param,date){
         !r.isTrocaAgua&&!r.overridden
       );
       for(const dup of dupsToDelete){
+        // Evento de ativação/desativação nunca é apagado
+        if(_isEventoStatus(dup)){if(!_eventoPuro(dup))await _limparDadosEvento(dup);continue;}
         await sbDelete('tank_records',dup.id);
         const di=records.findIndex(x=>x.id===dup.id);
         if(di>=0)records.splice(di,1);
@@ -7005,6 +7202,7 @@ function renderPainel(){
     {k:'mort',  label:'Mort.',  unit:'un',  lk:'mort'},
     {k:'qty',   label:'Peixes', unit:'un',  lk:null},
     {k:'bio',   label:'Biom.',  unit:'g',   lk:'bio'},
+    {k:'tamanho',label:'Tam.',  unit:'cm',  lk:null},
     {k:'_racao_tipo',label:'Ração',unit:'tipo',lk:null},
     {k:'_aditivos', label:'Aditivos',unit:'', lk:null},
     {k:'_ideal',label:'R.Ideal',unit:'kg',  lk:null},
@@ -7061,6 +7259,7 @@ function renderPainel(){
       if(fieldKey==='_ideal'||fieldKey==='_real')display=fNum(v,2)+' kg'; // v já em kg (dividido antes)
       else if(fieldKey==='o2'||fieldKey==='temp')display=fNum(v,1);
       else if(fieldKey==='amonia'||fieldKey==='ph')display=fNum(v,2);
+      else if(fieldKey==='tamanho')display=fNum(v,3);
       else if(fieldKey==='_pct')display=fNum(v,0)+'%';
       else if(fieldKey==='_tca')display=fNum(v,2);
       else display=fNum(v);
@@ -7111,6 +7310,8 @@ function renderPainel(){
       cVals.qty=qtys.length?qtys.reduce((s,v)=>s+v,0):null;
 
       cVals.bio=avg(hapaRecs.map(r=>r?.bio));
+      const avgTam=(arr)=>{const v=arr.filter(x=>x!=null);return v.length?tam3(v.reduce((s,x)=>s+x,0)/v.length):null;};
+      cVals.tamanho=avgTam(hapaRecs.map(r=>r?.tamanho));
 
       // Fallback qty/bio: busca último valor não-nulo campo a campo (independente entre si).
       if(cVals.qty==null){
@@ -7120,6 +7321,10 @@ function renderPainel(){
       if(cVals.bio==null){
         const prevBios=hapaNames.map((_,i)=>lvf(t.id,'bio',i+1,date)).filter(v=>v!=null);
         if(prevBios.length){cVals.bio=avg(prevBios);cVals._bioPrev=true;}
+      }
+      if(cVals.tamanho==null){
+        const v=avgTam(hapaNames.map((_,i)=>lvf(t.id,'tamanho',i+1,date)));
+        if(v!=null){cVals.tamanho=v;cVals._tamanhoPrev=true;}
       }
 
       // racaoIdealKg: só exibe se lançado no dia
@@ -7147,7 +7352,7 @@ function renderPainel(){
         <span id="btn-${expandId}" style="font-size:14px;font-weight:700;color:var(--accent);line-height:1;user-select:none;">＋</span></div>`;
       rows+=`<div style="padding:8px 6px;font-size:11px;font-weight:700;color:var(--text);display:flex;align-items:center;flex-wrap:wrap;gap:2px;">${esc(t.name)}${hapaBadge}</div>`;
       cols.forEach(c=>{
-        const isPrev=(c.k==='qty'&&cVals._qtyPrev)||(c.k==='bio'&&cVals._bioPrev);
+        const isPrev=(c.k==='qty'&&cVals._qtyPrev)||(c.k==='bio'&&cVals._bioPrev)||(c.k==='tamanho'&&cVals._tamanhoPrev);
         rows+=renderCell(cVals[c.k],c.lk,isPrev,c.k);
       });
       rows+=`</div>`;
@@ -7159,7 +7364,7 @@ function renderPainel(){
         const hr=hapaRecs[i];
         const hv={};
         if(hr){
-          Object.assign(hv,{o2:hr.o2,temp:hr.temp,amonia:hr.amonia,ph:hr.ph,mort:hr.mort||0,qty:hr.qty,bio:hr.bio,_ideal:hr.racaoIdealKg});
+          Object.assign(hv,{o2:hr.o2,temp:hr.temp,amonia:hr.amonia,ph:hr.ph,mort:hr.mort||0,qty:hr.qty,bio:hr.bio,tamanho:hr.tamanho,_ideal:hr.racaoIdealKg});
           hv._real=racaoRealKg(hr);
           hv._pct=(hv._ideal&&hv._real!=null)?Math.round(hv._real/hv._ideal*100):null;
           hv._racao_tipo=hr.racao||null;
@@ -7168,6 +7373,7 @@ function renderPainel(){
         // Fallback: qty e bio — busca último valor não-nulo até a data exibida
         if(hv.qty==null){const v=lvf(t.id,'qty',h,date);if(v!=null){hv.qty=v;hv._qtyPrev=true;}}
         if(hv.bio==null){const v=lvf(t.id,'bio',h,date);if(v!=null){hv.bio=v;hv._bioPrev=true;}}
+        if(hv.tamanho==null){const v=lvf(t.id,'tamanho',h,date);if(v!=null){hv.tamanho=v;hv._tamanhoPrev=true;}}
         hv._tca=null;
         // racaoIdealKg: só exibe se lançado no dia
         // Recalcula _pct com fallback incluído (valores já em kg)
@@ -7176,7 +7382,7 @@ function renderPainel(){
         rows+=`<div style="display:grid;grid-template-columns:24px 110px repeat(${cols.length},1fr);gap:2px;margin-bottom:${isLast?'4px':'1px'};background:#f3f0fb;border:1px solid #e0d9f5;border-top:none;${isLast?'border-radius:0 0 8px 8px;':''}">`;
         rows+=`<div></div><div style="padding:5px 6px 5px 12px;font-size:11px;color:#7c3aed;font-weight:600;">🪣 ${nm}</div>`;
         cols.forEach(c=>{
-          const isPrev=(c.k==='qty'&&hv._qtyPrev)||(c.k==='bio'&&hv._bioPrev);
+          const isPrev=(c.k==='qty'&&hv._qtyPrev)||(c.k==='bio'&&hv._bioPrev)||(c.k==='tamanho'&&hv._tamanhoPrev);
           rows+=renderCell(hv[c.k],c.lk,isPrev,c.k);
         });
         rows+=`</div>`;
@@ -7189,7 +7395,7 @@ function renderPainel(){
       const tca=tcaAcum(t);
       const vals={};
       if(rec){
-        Object.assign(vals,{o2:rec.o2,temp:rec.temp,amonia:rec.amonia,ph:rec.ph,mort:rec.mort||0,qty:rec.qty,bio:rec.bio,_ideal:rec.racaoIdealKg});
+        Object.assign(vals,{o2:rec.o2,temp:rec.temp,amonia:rec.amonia,ph:rec.ph,mort:rec.mort||0,qty:rec.qty,bio:rec.bio,tamanho:rec.tamanho,_ideal:rec.racaoIdealKg});
         vals._real=racaoRealKg(rec);
         vals._pct=(vals._ideal&&vals._real!=null)?Math.round(vals._real/vals._ideal*100):null;
         vals._racao_tipo=rec.racao||null;
@@ -7198,6 +7404,7 @@ function renderPainel(){
       // qty e bio independentes — busca último valor não-nulo até a data exibida
       if(vals.qty==null){const v=lvf(t.id,'qty',null,date);if(v!=null){vals.qty=v;vals._qtyPrev=true;}}
       if(vals.bio==null){const v=lvf(t.id,'bio',null,date);if(v!=null){vals.bio=v;vals._bioPrev=true;}}
+      if(vals.tamanho==null){const v=lvf(t.id,'tamanho',null,date);if(v!=null){vals.tamanho=v;vals._tamanhoPrev=true;}}
       // racaoIdealKg: só exibe se lançado no dia
       vals._tca=tca?parseFloat(tca):null;
       // Recalcula _pct com fallback incluído (valores já em kg)
@@ -7206,7 +7413,7 @@ function renderPainel(){
       rows+=`<div style="display:grid;grid-template-columns:24px 110px repeat(${cols.length},1fr);gap:2px;margin-bottom:2px;background:${rowBg};border-radius:8px;border:1px solid var(--border);">`;
       rows+=`<div></div><div style="padding:8px 6px;font-size:11px;font-weight:700;color:var(--text);">${esc(t.name)}</div>`;
       cols.forEach(c=>{
-        const isPrev=(c.k==='qty'&&vals._qtyPrev)||(c.k==='bio'&&vals._bioPrev);
+        const isPrev=(c.k==='qty'&&vals._qtyPrev)||(c.k==='bio'&&vals._bioPrev)||(c.k==='tamanho'&&vals._tamanhoPrev);
         rows+=renderCell(vals[c.k],c.lk,isPrev,c.k);
       });
       rows+=`</div>`;
@@ -7222,7 +7429,7 @@ function renderPainel(){
     ${cols.map(c=>`<div style="font-size:10px;font-weight:700;color:var(--text3);padding:6px 2px;text-align:center;white-space:nowrap;">${c.label}<br><span style="font-weight:400;">${c.unit}</span></div>`).join('')}
   </div>`;
 
-  let html=`<div style="min-width:700px;">${headerRow}`;
+  let html=`<div style="min-width:760px;">${headerRow}`;
 
   // Grupo ativos
   ativos.forEach(t=>{html+=renderRow(t);});
@@ -8089,13 +8296,14 @@ function renderCharts(){
     {title:'Temperatura', unit:'°C',  key:'temp',  color:'#dc2626'},
     {title:'pH',          unit:'',    key:'ph',    color:'#7c3aed'},
     {title:'Biometria',   unit:'g',   key:'bio',   color:'#059669'},
+    {title:'Tamanho',     unit:'cm',  key:'tamanho',color:'#be185d',dec:3},
     {title:'Qtd. Peixes', unit:'un',  key:'qty',   color:'#0891b2'},
     {title:'Mortalidade', unit:'un',  key:'mort',  color:'#b91c1c'},
   ];
   chartDefs.forEach(cfg=>{
     const vals=off.map(r=>r[cfg.key]??null);
     if(vals.every(v=>v===null))return;
-    cont.appendChild(makeSVGChart(cfg.title,cfg.unit,labels,vals,cfg.color));
+    cont.appendChild(makeSVGChart(cfg.title,cfg.unit,labels,vals,cfg.color,cfg.dec));
   });
 
   const ideal=off.map(r=>r.racaoIdealKg??null);
@@ -8108,7 +8316,7 @@ function renderCharts(){
   if(tcaBlock)cont.appendChild(tcaBlock);
 }
 
-function makeSVGChart(title,unit,labels,vals,color){
+function makeSVGChart(title,unit,labels,vals,color,dec=null){
   const W=700,H=180;
   const nLabels=labels.length;
   const labelStep=Math.max(1,Math.ceil(nLabels/8));
@@ -8142,7 +8350,7 @@ function makeSVGChart(title,unit,labels,vals,color){
   for(let i=0;i<=4;i++){
     const v=mn+range*(1-i/4);
     const y=pad.t+(i/4)*ch;
-    ylabels+=`<text x="${pad.l-4}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8a9db5">${fNum(v)}</text>`;
+    ylabels+=`<text x="${pad.l-4}" y="${(y+3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8a9db5">${fNum(v,dec)}</text>`;
     ylabels+=`<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W-pad.r}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
   }
 
@@ -8167,7 +8375,7 @@ function makeSVGChart(title,unit,labels,vals,color){
     const i=parseInt(dot.getAttribute('data-i'));
     if(vals[i]==null)return;
     tooltip.style.display='block';
-    tooltip.textContent=`${labels[i]} · ${fNum(vals[i])} ${unit}`;
+    tooltip.textContent=`${labels[i]} · ${fNum(vals[i],dec)} ${unit}`;
     const svgEl=block.querySelector('svg');
     const rect=svgEl.getBoundingClientRect();
     const dr=dot.getBoundingClientRect();
